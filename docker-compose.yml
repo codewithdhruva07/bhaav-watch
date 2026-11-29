@@ -1,0 +1,9 @@
+services:
+  bhaavwatch:
+    build: .
+    container_name: bhaavwatch
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./database:/app/database
+    restart: unless-stopped
