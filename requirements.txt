@@ -5,3 +5,4 @@ pillow
 pytesseract
 pydantic
 pytest
+plotly
