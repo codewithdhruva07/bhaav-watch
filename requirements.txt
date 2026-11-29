@@ -1,4 +1,9 @@
+
 streamlit
 pandas
-plotly
+pillow
+pytesseract
+pydantic
 pytest
+plotly
+streamlit-mic-recorder

@@ -1,5 +1,7 @@
 import streamlit as st
 
+from frontend.purchase_entry import render_purchase_entry
+
 st.set_page_config(
     page_title="BhaavWatch",
     page_icon="📊",
@@ -7,6 +9,12 @@ st.set_page_config(
 )
 
 # Define application pages
+purchase_entry = st.Page(
+    render_purchase_entry,
+    title="Purchase Entry",
+    icon="🧾"
+)
+
 dashboard = st.Page(
     "frontend/dashboard.py",
     title="Business Dashboard",
@@ -29,6 +37,7 @@ price_dashboard = st.Page(
 # Create navigation menu
 pages = {
     "BhaavWatch": [
+        purchase_entry,
         dashboard,
         reports,
         price_dashboard
