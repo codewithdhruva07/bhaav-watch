@@ -1,4 +1,3 @@
-
 streamlit
 pandas
 pillow
@@ -7,4 +6,3 @@ pydantic
 pytest
 plotly
 streamlit-mic-recorder
-plotly
