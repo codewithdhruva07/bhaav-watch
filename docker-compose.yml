@@ -1,9 +1,14 @@
 services:
   bhaavwatch:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: bhaavwatch
     ports:
       - "8501:8501"
     volumes:
+      # Keep SQLite data on the host while retaining schema.sql in this folder.
       - ./database:/app/database
+    environment:
+      PYTHONUNBUFFERED: "1"
     restart: unless-stopped
