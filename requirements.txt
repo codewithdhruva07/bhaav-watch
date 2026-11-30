@@ -7,3 +7,4 @@ pydantic
 pytest
 plotly
 streamlit-mic-recorder
+plotly

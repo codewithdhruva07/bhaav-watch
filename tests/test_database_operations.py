@@ -1,71 +1,92 @@
-from datetime import datetime
+import pytest
+import database.db as db
 
-from database.db import (
-    initialize_database,
-    add_purchase,
-    get_purchases_by_supplier,
-    get_purchases_by_product,
-    get_purchases_by_date,
-    update_purchase
-)
 
-# Initialize database
-initialize_database()
+@pytest.fixture
+def test_db(tmp_path, monkeypatch):
+    db_path = tmp_path / "test_operations.db"
+    monkeypatch.setattr(db, "DB_PATH", str(db_path))
+    db.initialize_database()
+    return db
 
-# Create a unique test purchase
-purchase_id = "P_OPS_" + datetime.now().strftime("%Y%m%d%H%M%S%f")
 
-purchase = {
-    "purchase_id": purchase_id,
-    "item_name": "Rice",
-    "canonical_item": "rice",
-    "supplier_name": "Test Supplier",
-    "quantity": 5,
-    "unit": "kg",
-    "total_amount": 300,
-    "unit_price": 60,
-    "purchase_date": "2026-11-29",
-    "source_type": "manual",
-    "language": "en"
-}
+def create_purchase(purchase_id="OPS001"):
+    return {
+        "purchase_id": purchase_id,
+        "item_name": "Rice",
+        "canonical_item": "rice",
+        "supplier_name": "Test Supplier",
+        "quantity": 5,
+        "unit": "kg",
+        "total_amount": 300,
+        "unit_price": 60,
+        "purchase_date": "2026-11-29",
+        "source_type": "manual",
+        "language": "en",
+    }
 
-# Test 1: Add purchase
-add_purchase(purchase)
-print("1. Purchase added successfully!")
 
-# Test 2: Search by supplier
-supplier_records = get_purchases_by_supplier("Test Supplier")
-assert any(record[0] == purchase_id for record in supplier_records)
-print("2. Supplier search working!")
+def test_add_purchase(test_db):
+    test_db.add_purchase(create_purchase())
 
-# Test 3: Search by product
-product_records = get_purchases_by_product("Rice")
-assert any(record[0] == purchase_id for record in product_records)
-print("3. Product search working!")
+    records = test_db.get_all_purchases()
 
-# Test 4: Search by date
-date_records = get_purchases_by_date(
-    "2026-11-29",
-    "2026-11-29"
-)
-assert any(record[0] == purchase_id for record in date_records)
-print("4. Date filter working!")
+    assert any(row[0] == "OPS001" for row in records)
 
-# Test 5: Update purchase
-update_purchase(
-    purchase_id,
-    {"total_amount": 350, "unit_price": 70}
-)
 
-updated_records = get_purchases_by_product("Rice")
+def test_search_purchase_by_supplier(test_db):
+    test_db.add_purchase(create_purchase())
 
-updated_purchase = next(
-    record for record in updated_records
-    if record[0] == purchase_id
-)
+    records = test_db.get_purchases_by_supplier("Test Supplier")
 
-assert updated_purchase[5] == 350
+    assert any(row[0] == "OPS001" for row in records)
 
-print("5. Purchase update working!")
 
-print("\nAll database operation tests passed successfully!")
+def test_search_purchase_by_product(test_db):
+    test_db.add_purchase(create_purchase())
+
+    records = test_db.get_purchases_by_product("Rice")
+
+    assert any(row[0] == "OPS001" for row in records)
+
+
+def test_search_purchase_by_date(test_db):
+    test_db.add_purchase(create_purchase())
+
+    records = test_db.get_purchases_by_date(
+        "2026-11-29", "2026-11-29"
+    )
+
+    assert any(row[0] == "OPS001" for row in records)
+
+
+def test_update_purchase(test_db):
+    test_db.add_purchase(create_purchase())
+
+    updated = test_db.update_purchase(
+        "OPS001",
+        {"total_amount": 350, "unit_price": 70},
+    )
+
+    assert updated is True
+
+    records = test_db.get_purchases_by_product("Rice")
+    purchase = next(row for row in records if row[0] == "OPS001")
+
+    assert purchase[5] == 350
+    assert purchase[6] == 70
+
+
+def test_update_purchase_supplier(test_db):
+    test_db.add_purchase(create_purchase())
+
+    updated = test_db.update_purchase(
+        "OPS001",
+        {"supplier_name": "Updated Supplier"},
+    )
+
+    assert updated is True
+
+    records = test_db.get_purchases_by_supplier("Updated Supplier")
+
+    assert any(row[0] == "OPS001" for row in records)
