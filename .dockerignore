@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.github/
+.agents/
+.env
+.env.*
+!.env.example
+*.db-wal
+*.db-shm
+mic_test.py
+streamlit_check.py
+test_ocr.py
+sample_bill.png
