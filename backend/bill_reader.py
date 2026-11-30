@@ -1,5 +1,7 @@
 
+import os
 import re
+import shutil
 from datetime import datetime
 
 import pytesseract
@@ -15,9 +17,21 @@ from PIL import (
 # TESSERACT CONFIGURATION
 # ==========================================================
 
-pytesseract.pytesseract.tesseract_cmd = (
-    r"C:\Program Files\Tesseract-OCR\tesseract.exe"
-)
+# Allow an explicit executable path when a deployment needs one.
+# Windows keeps the developer's local installation path; Linux containers
+# discover the executable installed by the Dockerfile on PATH.
+configured_tesseract = os.getenv("TESSERACT_CMD")
+
+if configured_tesseract:
+    pytesseract.pytesseract.tesseract_cmd = configured_tesseract
+elif os.name == "nt":
+    windows_tesseract = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+    if os.path.exists(windows_tesseract):
+        pytesseract.pytesseract.tesseract_cmd = windows_tesseract
+else:
+    pytesseract.pytesseract.tesseract_cmd = (
+        shutil.which("tesseract") or "tesseract"
+    )
 
 
 # ==========================================================
@@ -178,7 +192,7 @@ def extract_text_from_image(image_file) -> str:
 
         raise RuntimeError(
             "Tesseract OCR was not found. "
-            "Check the installation path."
+            "Ensure Tesseract is installed and available on PATH, or set TESSERACT_CMD."
         ) from error
 
     except Exception as error:
