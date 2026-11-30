@@ -1,6 +1,11 @@
 import streamlit as st
 
+from database.db import initialize_database
+
 from frontend.purchase_entry import render_purchase_entry
+
+# Create the SQLite schema on first startup, including inside a fresh container.
+initialize_database()
 
 st.set_page_config(
     page_title="BhaavWatch",
